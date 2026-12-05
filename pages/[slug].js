@@ -4,6 +4,7 @@ import { formatDate } from "../lib/format";
 import { RenderBlocks } from "../components/ContentBlocks";
 import Link from "next/link";
 import { PostContext, withSubIds } from "../lib/affiliate";
+import { isTopic, primaryTopic, topicHref, topicLabel } from "../lib/topics";
 
 export default function Post({ post, blocks, relatedPosts }) {
   const {
@@ -18,7 +19,8 @@ export default function Post({ post, blocks, relatedPosts }) {
   const ctaLink = ctaUrl || "#";
   const ctaHref = (placement) =>
     withSubIds(ctaLink, { slug: post.slug, placement });
-  const category = categories[0] || "Course";
+  const topic = primaryTopic(post);
+  const topics = categories.filter(isTopic);
   const updated = formatDate(post.updated || post.date);
 
   return (
@@ -33,12 +35,16 @@ export default function Post({ post, blocks, relatedPosts }) {
               </Link>
             </li>
             <li>/</li>
-            <li>
-              <Link href="/#latest" className="hover:text-blue-600">
-                Courses
-              </Link>
-            </li>
-            <li>/</li>
+            {topic && (
+              <>
+                <li>
+                  <Link href={topic.href} className="hover:text-blue-600">
+                    {topic.label}
+                  </Link>
+                </li>
+                <li>/</li>
+              </>
+            )}
             <li className="max-w-xs truncate font-medium text-gray-900 sm:max-w-md">
               {title}
             </li>
@@ -47,9 +53,15 @@ export default function Post({ post, blocks, relatedPosts }) {
 
         {/* Category Tag & Meta */}
         <div className="mb-6 flex flex-wrap items-center gap-3">
-          <span className="rounded-full bg-blue-100 px-3 py-1 text-sm font-medium text-blue-800">
-            {category}
-          </span>
+          {topics.map((name) => (
+            <Link
+              key={name}
+              href={topicHref(name)}
+              className="rounded-full bg-blue-100 px-3 py-1 text-sm font-medium text-blue-800 hover:bg-blue-200"
+            >
+              {topicLabel(name)}
+            </Link>
+          ))}
           {readingTime && (
             <>
               <span className="text-sm text-gray-500">

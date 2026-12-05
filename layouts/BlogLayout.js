@@ -1,4 +1,5 @@
 import Container, { baseUrl, absolute } from "../components/Container";
+import { primaryTopic } from "../lib/topics";
 
 const publisher = {
   "@type": "Organization",
@@ -9,6 +10,12 @@ const publisher = {
 
 export default function BlogLayout({ children, post }) {
   const url = `${baseUrl}/${post.slug}`;
+  const topic = primaryTopic(post);
+  const crumbs = [
+    { name: "Home", item: baseUrl },
+    ...(topic ? [{ name: topic.label, item: baseUrl + topic.href }] : []),
+    { name: post.title, item: url },
+  ];
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -29,10 +36,11 @@ export default function BlogLayout({ children, post }) {
     {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
-        { "@type": "ListItem", position: 2, name: post.title, item: url },
-      ],
+      itemListElement: crumbs.map((crumb, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        ...crumb,
+      })),
     },
   ];
 

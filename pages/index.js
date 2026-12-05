@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Container from "../components/Container";
 import { getAllPosts } from "../lib/notion";
+import { getTopics } from "../lib/topics";
 import { baseUrl } from "../components/Container";
 
 const websiteJsonLd = {
@@ -15,12 +16,18 @@ export async function getStaticProps() {
   return {
     props: {
       posts,
+      topics: getTopics(posts).map(({ name, label, href, count }) => ({
+        name,
+        label,
+        href,
+        count,
+      })),
     },
     revalidate: 60,
   };
 }
 
-export default function Home({ posts }) {
+export default function Home({ posts, topics }) {
   return (
     <Container
       title="CourseFinderHub – Discover the Best Online Courses"
@@ -56,6 +63,27 @@ export default function Home({ posts }) {
                 How It Works
               </Link>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Browse by topic */}
+      <section className="bg-white py-10">
+        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
+          <h2 className="mb-5 text-lg font-semibold text-gray-900">
+            Browse by topic
+          </h2>
+          <div className="flex flex-wrap justify-center gap-3">
+            {topics.map((topic) => (
+              <Link
+                key={topic.name}
+                href={topic.href}
+                className="rounded-full border border-blue-200 bg-blue-50 px-5 py-2 text-sm font-medium text-blue-800 transition hover:border-blue-400 hover:bg-blue-100"
+              >
+                {topic.label}
+                <span className="ml-2 text-blue-500">{topic.count}</span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>

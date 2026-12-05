@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+const linkClass = "p-1 text-gray-900 hover:underline sm:p-4";
+
 export default function Nav() {
   return (
     <nav className="mx-auto my-0 flex w-full max-w-4xl items-center justify-center p-8 md:my-8">
@@ -8,14 +10,14 @@ export default function Nav() {
       </a>
 
       <div>
-        <Link href="/ai" className="p-1 text-gray-900 hover:underline sm:p-4">
+        <Link href="/" className={linkClass}>
           Home
         </Link>
-        <Link href="/ai" className="p-1 text-gray-900 hover:underline sm:p-4">
-          Free AI Guide
+        <Link href="/categories" className={linkClass}>
+          Topics
         </Link>
-        <Link href="/" className="p-1 text-gray-900 hover:underline sm:p-4">
-          Courses Blog
+        <Link href="/ai" className={linkClass}>
+          Free AI Guide
         </Link>
       </div>
     </nav>

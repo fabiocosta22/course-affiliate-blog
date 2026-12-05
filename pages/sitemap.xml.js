@@ -1,9 +1,11 @@
 import { getAllPosts } from "../lib/notion";
 import { baseUrl } from "../components/Container";
+import { getTopics } from "../lib/topics";
 
 const STATIC_PATHS = [
   "",
   "/ai",
+  "/categories",
   "/legal/privacy",
   "/legal/terms",
   "/legal/affiliate",
@@ -25,16 +27,13 @@ function entry(path, lastmod) {
 
 export async function getServerSideProps({ res }) {
   const posts = await getAllPosts();
-  const categories = [...new Set(posts.flatMap((post) => post.categories))];
 
   const urls = [
     ...STATIC_PATHS.map((path) => entry(path)),
     ...posts.map((post) =>
       entry(`/${post.slug}`, (post.updated || post.date || "").slice(0, 10)),
     ),
-    ...categories.map((category) =>
-      entry(`/categories/${encodeURIComponent(category)}`),
-    ),
+    ...getTopics(posts).map((topic) => entry(topic.href)),
   ];
 
   res.setHeader("Content-Type", "application/xml; charset=utf-8");
