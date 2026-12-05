@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { baseUrl } from "./Container";
+import { usePostSlug, withSubIds } from "../lib/affiliate";
 
 const stripWww = (host) => host.replace(/^www\./, "");
 const SITE_HOST = stripWww(new URL(baseUrl).hostname);
 
 // Notion links to our own site become internal links; everything else opens
 // in a new tab and is marked sponsored, as Google asks for affiliate links.
-function RichLink({ href, children }) {
+function RichLink({ href, placement, children }) {
+  const slug = usePostSlug();
   const className = "text-blue-600 underline hover:text-blue-800";
   let url;
   try {
@@ -23,7 +25,7 @@ function RichLink({ href, children }) {
   }
   return (
     <a
-      href={href}
+      href={withSubIds(href, { slug, placement })}
       className={className}
       target="_blank"
       rel="sponsored noopener"
@@ -52,6 +54,7 @@ export const RenderBlocks = ({ blocks }) => {
                         className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500"
                       >
                         <SpanText
+                          placement="table"
                           text={cell}
                           id={`${block.id}-h${cellIndex}`}
                         />
@@ -76,6 +79,7 @@ export const RenderBlocks = ({ blocks }) => {
                       className="whitespace-nowrap px-6 py-4 text-sm text-gray-500"
                     >
                       <SpanText
+                        placement="table"
                         text={cell}
                         id={`${block.id}-${rowIndex}-${cellIndex}`}
                       />
@@ -175,7 +179,7 @@ export const RenderBlocks = ({ blocks }) => {
   });
 };
 
-const SpanText = ({ text, id }) => {
+const SpanText = ({ text, id, placement = "text" }) => {
   if (!text) return null;
 
   return text.map((value, i) => {
@@ -213,7 +217,13 @@ const SpanText = ({ text, id }) => {
           .filter(Boolean)
           .join(" ")}
       >
-        {href ? <RichLink href={href}>{content}</RichLink> : content}
+        {href ? (
+          <RichLink href={href} placement={placement}>
+            {content}
+          </RichLink>
+        ) : (
+          content
+        )}
       </span>
     );
   });

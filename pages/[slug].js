@@ -3,6 +3,7 @@ import { getAllPosts, getBlocksDeep } from "../lib/notion";
 import { formatDate } from "../lib/format";
 import { RenderBlocks } from "../components/ContentBlocks";
 import Link from "next/link";
+import { PostContext, withSubIds } from "../lib/affiliate";
 
 export default function Post({ post, blocks, relatedPosts }) {
   const {
@@ -10,10 +11,13 @@ export default function Post({ post, blocks, relatedPosts }) {
     description,
     coverImage: imageUrl,
     ctaUrl,
+    ctaLabel,
     categories,
     readingTime,
   } = post;
   const ctaLink = ctaUrl || "#";
+  const ctaHref = (placement) =>
+    withSubIds(ctaLink, { slug: post.slug, placement });
   const category = categories[0] || "Course";
   const updated = formatDate(post.updated || post.date);
 
@@ -75,12 +79,12 @@ export default function Post({ post, blocks, relatedPosts }) {
           {ctaLink !== "#" && (
             <div className="mb-8">
               <a
-                href={ctaLink}
+                href={ctaHref("cta-top")}
                 target="_blank"
                 rel="noopener sponsored"
                 className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-8 py-4 text-lg font-semibold text-white shadow-lg transition-all duration-300 hover:scale-105 hover:from-blue-700 hover:to-indigo-700 hover:shadow-xl"
               >
-                <span>🚀 Enroll Now</span>
+                <span>🚀 {ctaLabel || "Enroll Now"}</span>
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   className="h-5 w-5"
@@ -117,7 +121,9 @@ export default function Post({ post, blocks, relatedPosts }) {
 
         {/* Main Content */}
         <div className="prose prose-lg prose-blue mx-auto max-w-none">
-          <RenderBlocks blocks={blocks} />
+          <PostContext.Provider value={{ slug: post.slug }}>
+            <RenderBlocks blocks={blocks} />
+          </PostContext.Provider>
         </div>
 
         {/* Bottom CTA Section */}
@@ -131,7 +137,7 @@ export default function Post({ post, blocks, relatedPosts }) {
               selected courses. Your future self will thank you!
             </p>
             <a
-              href={ctaLink}
+              href={ctaHref("cta-bottom")}
               target="_blank"
               rel="noopener sponsored"
               className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-green-600 to-emerald-600 px-8 py-4 text-lg font-semibold text-white shadow-lg transition-all duration-300 hover:scale-105 hover:from-green-700 hover:to-emerald-700 hover:shadow-xl"
