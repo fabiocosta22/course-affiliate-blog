@@ -1,7 +1,6 @@
 import Container from "../../components/Container";
 import Link from "next/link";
 import { getAllPosts } from "../../lib/notion";
-import { formatDate } from "../../lib/format";
 
 export async function getStaticPaths() {
   const posts = await getAllPosts();
@@ -82,8 +81,7 @@ export default function CategoryPage({ category, posts }) {
                     <p className="mb-3 line-clamp-3 text-sm text-gray-600">
                       {post.description || "No description available"}
                     </p>
-                    <div className="flex items-center justify-between text-xs text-gray-400">
-                      <span>{formatDate(post.date, { month: "short" })}</span>
+                    <div className="flex items-center justify-end text-xs text-gray-400">
                       <span className="font-medium text-blue-500">
                         Read more →
                       </span>

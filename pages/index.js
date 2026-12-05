@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Container from "../components/Container";
 import { getAllPosts } from "../lib/notion";
-import { formatDate } from "../lib/format";
 import { baseUrl } from "../components/Container";
 
 const websiteJsonLd = {
@@ -40,8 +39,8 @@ export default function Home({ posts }) {
               </span>
             </h1>
             <p className="mx-auto mb-10 max-w-2xl text-xl text-gray-600">
-              Curated & expert-reviewed lists to help you choose the right
-              course faster and advance your career.
+              Course guides that compare ratings, time commitment and who each
+              course is for, so you can choose faster and advance your career.
             </p>
             <div className="flex flex-col justify-center gap-4 sm:flex-row">
               <Link
@@ -56,32 +55,6 @@ export default function Home({ posts }) {
               >
                 How It Works
               </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Stats Section */}
-      <section className="bg-white py-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
-            <div className="text-center">
-              <div className="text-4xl font-extrabold text-blue-600">50+</div>
-              <div className="mt-2 text-lg font-medium text-gray-500">
-                Courses Reviewed
-              </div>
-            </div>
-            <div className="text-center">
-              <div className="text-4xl font-extrabold text-blue-600">10K+</div>
-              <div className="mt-2 text-lg font-medium text-gray-500">
-                Students Helped
-              </div>
-            </div>
-            <div className="text-center">
-              <div className="text-4xl font-extrabold text-blue-600">95%</div>
-              <div className="mt-2 text-lg font-medium text-gray-500">
-                Satisfaction Rate
-              </div>
             </div>
           </div>
         </div>
@@ -142,8 +115,7 @@ export default function Home({ posts }) {
                     <p className="mb-4 line-clamp-3 text-gray-600">
                       {post.description || "No description available"}
                     </p>
-                    <div className="flex items-center justify-between text-sm text-gray-500">
-                      <span>{formatDate(post.date, { month: "short" })}</span>
+                    <div className="flex items-center justify-end text-sm text-gray-500">
                       <span className="flex items-center font-semibold text-blue-600">
                         Read review
                         <svg
@@ -175,8 +147,8 @@ export default function Home({ posts }) {
             Ready to Advance Your Career?
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-xl text-blue-100">
-            Join thousands of learners who found their perfect course with our
-            expert recommendations.
+            Compare the top-rated courses side by side and pick the one that
+            fits your goals.
           </p>
           <div className="mt-10">
             <Link
