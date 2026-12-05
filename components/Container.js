@@ -1,10 +1,13 @@
 import { useRouter } from "next/router";
 import Head from "next/head";
+import Link from "next/link";
 import Nav from "./Nav";
 import Footer from "./Footer";
 import CookieConsent from "react-cookie-consent";
 
-const baseUrl = "https://www.coursefinderhub.com";
+export const baseUrl = "https://www.coursefinderhub.com";
+
+const absolute = (url) => (url?.startsWith("/") ? `${baseUrl}${url}` : url);
 
 export default function Container(props) {
   const { children, ...customMeta } = props;
@@ -16,27 +19,33 @@ export default function Container(props) {
     image: "/site.png",
     ...customMeta,
   };
+  // Social crawlers need absolute image URLs; canonical URLs must not carry
+  // tracking query strings or hashes.
+  const image = absolute(meta.image || "/site.png");
+  const path = router.asPath.split(/[?#]/)[0];
+  const url = `${baseUrl}${path === "/" ? "" : path}`;
+  const published = meta.date ? new Date(meta.date).toISOString() : null;
 
   return (
     <>
       <Head>
         <title>{meta.title}</title>
         <meta name="robots" content="follow, index" />
-        <meta name="viewport" content="width=device-width" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="description" content={meta.description} />
-        <meta property="og:url" content={`${baseUrl}${router.asPath}`} />
-        <link rel="canonical" href={`${baseUrl}${router.asPath}`} />
+        <meta property="og:url" content={url} />
+        <link rel="canonical" href={url} />
         <meta property="og:type" content={meta.type} />
         <meta property="og:site_name" content="CourseFinderHub" />
         <meta property="og:description" content={meta.description} />
         <meta property="og:title" content={meta.title} />
-        <meta property="og:image" content={meta.image} />
+        <meta property="og:image" content={image} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={meta.title} />
         <meta name="twitter:description" content={meta.description} />
-        <meta name="twitter:image" content={meta.image} />
-        {meta.date && (
-          <meta property="article:published_time" content={meta.date} />
+        <meta name="twitter:image" content={image} />
+        {published && (
+          <meta property="article:published_time" content={published} />
         )}
         <link rel="icon" href="/favicon.ico" />
       </Head>
@@ -69,12 +78,12 @@ export default function Container(props) {
         expires={150}
       >
         We use cookies to enhance your experience and analyze site traffic.{" "}
-        <a
+        <Link
           href="/legal/privacy"
           className="text-white underline hover:text-blue-300"
         >
           Learn more
-        </a>
+        </Link>
         .
       </CookieConsent>
     </>

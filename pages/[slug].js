@@ -1,41 +1,37 @@
-// pages/[slug].js
 import BlogLayout from "../layouts/BlogLayout";
-import { getNotionData, getPage, getBlocks } from "../lib/getNotionData";
+import { getAllPosts, getBlocksDeep } from "../lib/notion";
+import { formatDate } from "../lib/format";
 import { RenderBlocks } from "../components/ContentBlocks";
 import Link from "next/link";
 
-const databaseId = process.env.NOTION_DATABASE_ID;
-
-export default function Post({ page, blocks, relatedPosts }) {
-  if (!page || !blocks) {
-    return <p className="mt-20 text-center">Loading...</p>;
-  }
-
-  const title = page.properties.Post.title[0].plain_text;
-  const description =
-    page.properties.Description?.rich_text[0]?.plain_text || "";
-  const image = page.properties["CoverImage"]?.files?.[0];
-  const imageUrl =
-    image?.type === "file" ? image.file.url : image?.external?.url;
-  const ctaLink = page.properties?.URL?.url || "#";
-  const category = page.properties?.Category?.select?.name || "Course";
-  const readingTime = page.properties?.["Reading Time"]?.number || 5;
+export default function Post({ post, blocks, relatedPosts }) {
+  const {
+    title,
+    description,
+    coverImage: imageUrl,
+    ctaUrl,
+    categories,
+    readingTime,
+  } = post;
+  const ctaLink = ctaUrl || "#";
+  const category = categories[0] || "Course";
+  const updated = formatDate(post.updated || post.date);
 
   return (
-    <BlogLayout data={page} content={blocks}>
+    <BlogLayout post={post}>
       <article className="mx-auto max-w-4xl px-4 py-8 sm:py-12">
         {/* Breadcrumb */}
         <nav className="mb-6 text-sm">
           <ol className="flex space-x-2 text-gray-500">
             <li>
-              <Link href="/">
-                <a className="hover:text-blue-600">Home</a>
+              <Link href="/" className="hover:text-blue-600">
+                Home
               </Link>
             </li>
             <li>/</li>
             <li>
-              <Link href="/courses">
-                <a className="hover:text-blue-600">Courses</a>
+              <Link href="/#latest" className="hover:text-blue-600">
+                Courses
               </Link>
             </li>
             <li>/</li>
@@ -50,16 +46,17 @@ export default function Post({ page, blocks, relatedPosts }) {
           <span className="rounded-full bg-blue-100 px-3 py-1 text-sm font-medium text-blue-800">
             {category}
           </span>
-          <span className="text-sm text-gray-500">{readingTime} min read</span>
-          <span className="text-sm text-gray-500">•</span>
-          <span className="text-sm text-gray-500">
-            Updated{" "}
-            {new Date(page.last_edited_time).toLocaleDateString("en-US", {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-            })}
-          </span>
+          {readingTime && (
+            <>
+              <span className="text-sm text-gray-500">
+                {readingTime} min read
+              </span>
+              <span className="text-sm text-gray-500">•</span>
+            </>
+          )}
+          {updated && (
+            <span className="text-sm text-gray-500">Updated {updated}</span>
+          )}
         </div>
 
         {/* Hero Section */}
@@ -164,27 +161,29 @@ export default function Post({ page, blocks, relatedPosts }) {
             </h3>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {relatedPosts.map((post) => (
-                <Link key={post.id} href={`/${post.slug}`}>
-                  <a className="group block h-full rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-all duration-300 hover:border-blue-300 hover:shadow-md">
-                    <h4 className="text-lg font-semibold text-gray-900 group-hover:text-blue-600">
-                      {post.title}
-                    </h4>
-                    <div className="mt-3 flex items-center text-sm font-medium text-blue-600">
-                      <span>Read more</span>
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="ml-1 h-4 w-4"
-                        viewBox="0 0 20 20"
-                        fill="currentColor"
-                      >
-                        <path
-                          fillRule="evenodd"
-                          d="M10.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L12.586 11H5a1 1 0 110-2h7.586l-2.293-2.293a1 1 0 010-1.414z"
-                          clipRule="evenodd"
-                        />
-                      </svg>
-                    </div>
-                  </a>
+                <Link
+                  key={post.id}
+                  href={`/${post.slug}`}
+                  className="group block h-full rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-all duration-300 hover:border-blue-300 hover:shadow-md"
+                >
+                  <h4 className="text-lg font-semibold text-gray-900 group-hover:text-blue-600">
+                    {post.title}
+                  </h4>
+                  <div className="mt-3 flex items-center text-sm font-medium text-blue-600">
+                    <span>Read more</span>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="ml-1 h-4 w-4"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M10.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L12.586 11H5a1 1 0 110-2h7.586l-2.293-2.293a1 1 0 010-1.414z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </div>
                 </Link>
               ))}
             </div>
@@ -207,73 +206,49 @@ export default function Post({ page, blocks, relatedPosts }) {
   );
 }
 
+function countWords(blocks) {
+  return blocks.reduce((total, block) => {
+    const value = block[block.type] || {};
+    const richText = [
+      ...(value.rich_text || []),
+      ...(value.cells || []).flat(),
+    ];
+    const text = richText.map((t) => t.plain_text).join(" ");
+    const own = text.split(/\s+/).filter(Boolean).length;
+    return total + own + countWords(value.children || []);
+  }, 0);
+}
+
+const estimateReadingTime = (blocks) =>
+  Math.max(1, Math.round(countWords(blocks) / 230));
+
 export const getStaticPaths = async () => {
-  const database = await getNotionData(databaseId);
+  const posts = await getAllPosts();
   return {
-    paths: database.map((page) => ({
-      params: {
-        slug: page.properties.Slug.rich_text[0].plain_text,
-      },
-    })),
+    paths: posts.map((post) => ({ params: { slug: post.slug } })),
     fallback: "blocking",
   };
 };
 
-export const getStaticProps = async (context) => {
-  const { slug } = context.params;
-  const database = await getNotionData(databaseId);
-  const matched = database.find(
-    (page) => page.properties.Slug.rich_text[0].plain_text === slug,
-  );
+export const getStaticProps = async ({ params }) => {
+  const posts = await getAllPosts();
+  const post = posts.find((p) => p.slug === params.slug);
 
-  if (!matched) {
-    return { notFound: true };
+  if (!post) {
+    return { notFound: true, revalidate: 60 };
   }
 
-  const page = await getPage(matched.id);
-  const blocks = await getBlocks(matched.id);
+  const blocks = await getBlocksDeep(post.id);
+  post.readingTime ??= estimateReadingTime(blocks);
 
-  // NEW: fetch related post details
-  const relatedRelations = page.properties?.["RelatedPosts"]?.relation || [];
-  let relatedPosts = [];
-
-  if (relatedRelations.length > 0) {
-    const fetched = await Promise.all(
-      relatedRelations.map(async (rel) => {
-        const relPage = await getPage(rel.id);
-        return {
-          id: relPage.id,
-          title: relPage.properties.Post?.title?.[0]?.plain_text || "Untitled",
-          slug: relPage.properties.Slug?.rich_text?.[0]?.plain_text || "",
-        };
-      }),
-    );
-    relatedPosts = fetched;
-  }
-
-  const childrenBlocks = await Promise.all(
-    blocks
-      .filter((block) => block.has_children)
-      .map(async (block) => ({
-        id: block.id,
-        children: await getBlocks(block.id),
-      })),
-  );
-
-  const blocksWithChildren = blocks.map((block) => {
-    if (block.has_children) {
-      block[block.type].children =
-        childrenBlocks.find((x) => x.id === block.id)?.children || [];
-    }
-    return block;
-  });
+  // Only link related posts that are published (unpublished ones would 404).
+  const relatedPosts = post.relatedIds
+    .map((id) => posts.find((p) => p.id === id))
+    .filter(Boolean)
+    .map(({ id, title, slug }) => ({ id, title, slug }));
 
   return {
-    props: {
-      page,
-      blocks: blocksWithChildren,
-      relatedPosts,
-    },
-    revalidate: 60, // Add ISR for better performance
+    props: { post, blocks, relatedPosts },
+    revalidate: 60,
   };
 };

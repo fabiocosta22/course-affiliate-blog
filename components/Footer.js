@@ -1,16 +1,5 @@
 import Link from "next/link";
 
-const ExternalLink = ({ href, children }) => (
-  <a
-    className="text-gray-500 transition hover:text-gray-600"
-    target="_blank"
-    rel="noopener noreferrer"
-    href={href}
-  >
-    {children}
-  </a>
-);
-
 export default function Footer() {
   return (
     <footer className="mx-auto mb-8 flex w-full max-w-2xl flex-col items-start justify-center">

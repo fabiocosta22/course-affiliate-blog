@@ -1,4 +1,3 @@
-// pages/ai.tsx
 import Head from "next/head";
 
 export default function AiLeadMagnet() {
@@ -25,6 +24,7 @@ export default function AiLeadMagnet() {
           content="10 AI Automations That Save SMBs 10+ Hours/Week"
         />
         <meta property="og:url" content="https://www.coursefinderhub.com/ai" />
+        <link rel="canonical" href="https://www.coursefinderhub.com/ai" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
 
@@ -52,6 +52,7 @@ export default function AiLeadMagnet() {
             </h2>
 
             <iframe
+              title="Sign up for the free AI automations guide"
               src="https://buttondown.com/costa?as_embed=true"
               style={{
                 border: "none",

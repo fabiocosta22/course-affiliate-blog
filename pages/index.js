@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Container from "../components/Container";
 import { getAllPosts } from "../lib/notion";
+import { formatDate } from "../lib/format";
 
 export async function getStaticProps() {
   const posts = await getAllPosts();
@@ -34,15 +35,17 @@ export default function Home({ posts }) {
               course faster and advance your career.
             </p>
             <div className="flex flex-col justify-center gap-4 sm:flex-row">
-              <Link href="#latest">
-                <a className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-8 py-4 text-base font-semibold text-white shadow-lg transition-all duration-300 hover:scale-105 hover:from-blue-700 hover:to-indigo-700 hover:shadow-xl">
-                  Explore Top Picks
-                </a>
+              <Link
+                href="#latest"
+                className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-8 py-4 text-base font-semibold text-white shadow-lg transition-all duration-300 hover:scale-105 hover:from-blue-700 hover:to-indigo-700 hover:shadow-xl"
+              >
+                Explore Top Picks
               </Link>
-              <Link href="#how-it-works">
-                <a className="inline-flex items-center justify-center rounded-full bg-white px-8 py-4 text-base font-semibold text-gray-700 shadow-md transition-all duration-300 hover:scale-105 hover:bg-gray-50">
-                  How It Works
-                </a>
+              <Link
+                href="#how-it-works"
+                className="inline-flex items-center justify-center rounded-full bg-white px-8 py-4 text-base font-semibold text-gray-700 shadow-md transition-all duration-300 hover:scale-105 hover:bg-gray-50"
+              >
+                How It Works
               </Link>
             </div>
           </div>
@@ -89,71 +92,66 @@ export default function Home({ posts }) {
 
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
             {posts.map((post) => {
-              const image = post.coverImage;
-              const imageUrl =
-                image?.type === "file" ? image.file.url : image?.external?.url;
+              const imageUrl = post.coverImage;
 
               return (
-                <Link key={post.slug} href={`/${post.slug}`}>
-                  <a className="group overflow-hidden rounded-2xl border border-gray-200 bg-white transition-all duration-300 hover:border-blue-300 hover:shadow-xl">
-                    {imageUrl && (
-                      <div className="relative h-48 overflow-hidden">
-                        <img
-                          src={imageUrl}
-                          alt={post.title}
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+                <Link
+                  key={post.slug}
+                  href={`/${post.slug}`}
+                  className="group overflow-hidden rounded-2xl border border-gray-200 bg-white transition-all duration-300 hover:border-blue-300 hover:shadow-xl"
+                >
+                  {imageUrl && (
+                    <div className="relative h-48 overflow-hidden">
+                      <img
+                        src={imageUrl}
+                        alt={post.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+                    </div>
+                  )}
+                  <div className="p-6">
+                    <h3 className="mb-3 text-xl font-bold text-gray-900 transition group-hover:text-blue-600">
+                      {post.title}
+                    </h3>
+
+                    {/* Category Tags */}
+                    {post.categories?.length > 0 && (
+                      <div className="mb-4 flex flex-wrap gap-2">
+                        {post.categories.map((category) => (
+                          <span
+                            key={category}
+                            className="inline-flex items-center rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-800"
+                          >
+                            {category}
+                          </span>
+                        ))}
                       </div>
                     )}
-                    <div className="p-6">
-                      <h3 className="mb-3 text-xl font-bold text-gray-900 transition group-hover:text-blue-600">
-                        {post.title}
-                      </h3>
 
-                      {/* Category Tags */}
-                      {post.categories?.length > 0 && (
-                        <div className="mb-4 flex flex-wrap gap-2">
-                          {post.categories.map((category) => (
-                            <span
-                              key={category}
-                              className="inline-flex items-center rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-800"
-                            >
-                              {category}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-
-                      <p className="mb-4 line-clamp-3 text-gray-600">
-                        {post.description || "No description available"}
-                      </p>
-                      <div className="flex items-center justify-between text-sm text-gray-500">
-                        <span>
-                          {new Date(post.date).toLocaleDateString("en-US", {
-                            year: "numeric",
-                            month: "short",
-                            day: "numeric",
-                          })}
-                        </span>
-                        <span className="flex items-center font-semibold text-blue-600">
-                          Read review
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="ml-1 h-4 w-4"
-                            viewBox="0 0 20 20"
-                            fill="currentColor"
-                          >
-                            <path
-                              fillRule="evenodd"
-                              d="M10.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L12.586 11H5a1 1 0 110-2h7.586l-2.293-2.293a1 1 0 010-1.414z"
-                              clipRule="evenodd"
-                            />
-                          </svg>
-                        </span>
-                      </div>
+                    <p className="mb-4 line-clamp-3 text-gray-600">
+                      {post.description || "No description available"}
+                    </p>
+                    <div className="flex items-center justify-between text-sm text-gray-500">
+                      <span>{formatDate(post.date, { month: "short" })}</span>
+                      <span className="flex items-center font-semibold text-blue-600">
+                        Read review
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="ml-1 h-4 w-4"
+                          viewBox="0 0 20 20"
+                          fill="currentColor"
+                        >
+                          <path
+                            fillRule="evenodd"
+                            d="M10.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L12.586 11H5a1 1 0 110-2h7.586l-2.293-2.293a1 1 0 010-1.414z"
+                            clipRule="evenodd"
+                          />
+                        </svg>
+                      </span>
                     </div>
-                  </a>
+                  </div>
                 </Link>
               );
             })}
@@ -172,22 +170,23 @@ export default function Home({ posts }) {
             expert recommendations.
           </p>
           <div className="mt-10">
-            <Link href="#latest">
-              <a className="inline-flex items-center justify-center rounded-full bg-white px-8 py-4 text-base font-semibold text-blue-600 shadow-lg transition-all duration-300 hover:scale-105 hover:bg-gray-50">
-                Browse All Courses
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="ml-2 h-5 w-5"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13a1 1 0 102 0V9.414l1.293 1.293a1 1 0 001.414-1.414z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </a>
+            <Link
+              href="#latest"
+              className="inline-flex items-center justify-center rounded-full bg-white px-8 py-4 text-base font-semibold text-blue-600 shadow-lg transition-all duration-300 hover:scale-105 hover:bg-gray-50"
+            >
+              Browse All Courses
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="ml-2 h-5 w-5"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13a1 1 0 102 0V9.414l1.293 1.293a1 1 0 001.414-1.414z"
+                  clipRule="evenodd"
+                />
+              </svg>
             </Link>
           </div>
         </div>

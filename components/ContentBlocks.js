@@ -1,3 +1,38 @@
+import Link from "next/link";
+import { baseUrl } from "./Container";
+
+const stripWww = (host) => host.replace(/^www\./, "");
+const SITE_HOST = stripWww(new URL(baseUrl).hostname);
+
+// Notion links to our own site become internal links; everything else opens
+// in a new tab and is marked sponsored, as Google asks for affiliate links.
+function RichLink({ href, children }) {
+  const className = "text-blue-600 underline hover:text-blue-800";
+  let url;
+  try {
+    url = new URL(href, baseUrl);
+  } catch {
+    return children;
+  }
+  if (stripWww(url.hostname) === SITE_HOST) {
+    return (
+      <Link href={url.pathname + url.search + url.hash} className={className}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <a
+      href={href}
+      className={className}
+      target="_blank"
+      rel="sponsored noopener"
+    >
+      {children}
+    </a>
+  );
+}
+
 export const RenderBlocks = ({ blocks }) => {
   const renderTable = (block) => {
     const table = block.table;
@@ -48,7 +83,7 @@ export const RenderBlocks = ({ blocks }) => {
     );
   };
 
-  return blocks.map((block) => {
+  return (blocks || []).map((block) => {
     const { type, id } = block;
     const value = block[type];
 
@@ -86,21 +121,25 @@ export const RenderBlocks = ({ blocks }) => {
         return <ToDo key={id} value={value} id={id} />;
 
       case "toggle":
-        return <Toggle key={id} value={value} />;
+        return <Toggle key={id} value={value} id={id} />;
 
       case "table":
         return renderTable(block);
 
       case "image":
+        // Notion-hosted files expire after an hour; serve them through our route.
         const imageSrc =
-          value.type === "external" ? value.external.url : value.file.url;
-        const caption = value.caption.length ? value.caption[0].plain_text : "";
+          value.type === "external"
+            ? value.external.url
+            : `/api/notion-image?kind=block&id=${id}`;
+        const caption = value.caption?.map((t) => t.plain_text).join("") || "";
         return (
           <figure key={id} className="my-8 text-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               alt={caption}
               src={imageSrc}
+              loading="lazy"
               className="mx-auto h-auto max-w-full rounded-lg shadow-lg"
               style={{ maxHeight: "500px" }}
             />
@@ -113,6 +152,8 @@ export const RenderBlocks = ({ blocks }) => {
         );
 
       default:
+        // Don't show readers a debug box for block types we can't render yet.
+        if (process.env.NODE_ENV === "production") return null;
         return (
           <div
             key={id}
@@ -132,9 +173,11 @@ const SpanText = ({ text, id }) => {
   if (!text) return null;
 
   return text.map((value, i) => {
+    // Mentions and equations have no `text` field, so use plain_text/href.
     const {
       annotations: { bold, code, color, italic, strikethrough, underline },
-      text,
+      plain_text: content,
+      href,
     } = value;
 
     // Handle color mapping
@@ -160,20 +203,11 @@ const SpanText = ({ text, id }) => {
           strikethrough ? "line-through" : "",
           underline ? "underline" : "",
           color !== "default" ? colorClasses[color] || "" : "",
-        ].join(" ")}
+        ]
+          .filter(Boolean)
+          .join(" ")}
       >
-        {text.link ? (
-          <a
-            href={text.link.url}
-            className="text-blue-600 underline hover:text-blue-800"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {text.content}
-          </a>
-        ) : (
-          text.content
-        )}
+        {href ? <RichLink href={href}>{content}</RichLink> : content}
       </span>
     );
   });
@@ -214,7 +248,7 @@ const ListItem = ({ value, id, type }) => {
               />
             );
           }
-          return null;
+          return <RenderBlocks key={child.id} blocks={[child]} />;
         })}
       </li>
     </Tag>
@@ -275,18 +309,7 @@ const Toggle = ({ value, id }) => {
         <SpanText text={value.rich_text} id={id} />
       </summary>
       <div className="mt-3 pl-2">
-        {value.children?.map((block) => {
-          if (block.type === "paragraph") {
-            return (
-              <Text
-                key={block.id}
-                text={block.paragraph.rich_text}
-                id={block.id}
-              />
-            );
-          }
-          return null;
-        })}
+        <RenderBlocks blocks={value.children} />
       </div>
     </details>
   );
