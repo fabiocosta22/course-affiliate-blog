@@ -51,7 +51,10 @@ export const RenderBlocks = ({ blocks }) => {
                         key={cellIndex}
                         className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500"
                       >
-                        {cell.map((richText) => richText.plain_text).join("")}
+                        <SpanText
+                          text={cell}
+                          id={`${block.id}-h${cellIndex}`}
+                        />
                       </th>
                     ),
                   )}
@@ -72,7 +75,10 @@ export const RenderBlocks = ({ blocks }) => {
                       key={cellIndex}
                       className="whitespace-nowrap px-6 py-4 text-sm text-gray-500"
                     >
-                      {cell.map((richText) => richText.plain_text).join("")}
+                      <SpanText
+                        text={cell}
+                        id={`${block.id}-${rowIndex}-${cellIndex}`}
+                      />
                     </td>
                   ))}
                 </tr>
