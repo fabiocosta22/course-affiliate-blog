@@ -7,10 +7,11 @@ import CookieConsent from "react-cookie-consent";
 
 export const baseUrl = "https://www.coursefinderhub.com";
 
-const absolute = (url) => (url?.startsWith("/") ? `${baseUrl}${url}` : url);
+export const absolute = (url) =>
+  url?.startsWith("/") ? `${baseUrl}${url}` : url;
 
 export default function Container(props) {
-  const { children, ...customMeta } = props;
+  const { children, jsonLd = [], ...customMeta } = props;
   const router = useRouter();
   const meta = {
     title: "CourseFinderHub – Curated Course Reviews",
@@ -48,6 +49,16 @@ export default function Container(props) {
           <meta property="article:published_time" content={published} />
         )}
         <link rel="icon" href="/favicon.ico" />
+        {jsonLd.map((data, i) => (
+          <script
+            key={i}
+            type="application/ld+json"
+            // "<" is escaped so content from Notion can't close the script tag.
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(data).replace(/</g, "\\u003c"),
+            }}
+          />
+        ))}
       </Head>
 
       <Nav />

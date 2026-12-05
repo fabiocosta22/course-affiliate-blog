@@ -2,6 +2,14 @@ import Link from "next/link";
 import Container from "../components/Container";
 import { getAllPosts } from "../lib/notion";
 import { formatDate } from "../lib/format";
+import { baseUrl } from "../components/Container";
+
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "CourseFinderHub",
+  url: baseUrl,
+};
 
 export async function getStaticProps() {
   const posts = await getAllPosts();
@@ -18,6 +26,7 @@ export default function Home({ posts }) {
     <Container
       title="CourseFinderHub – Discover the Best Online Courses"
       description="Curated lists of top-rated online courses from platforms like Udemy, Coursera, and more."
+      jsonLd={[websiteJsonLd]}
     >
       {/* Hero Section */}
       <section className="relative overflow-hidden py-20">
