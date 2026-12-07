@@ -5,6 +5,62 @@ import { usePostSlug, withSubIds } from "../lib/affiliate";
 const stripWww = (host) => host.replace(/^www\./, "");
 const SITE_HOST = stripWww(new URL(baseUrl).hostname);
 
+// YouTube watch/share/shorts URLs -> video id, or null.
+function youTubeId(href) {
+  try {
+    const url = new URL(href);
+    const host = stripWww(url.hostname);
+    if (host === "youtu.be") return url.pathname.slice(1) || null;
+    if (host === "youtube.com" || host === "m.youtube.com") {
+      if (url.pathname === "/watch") return url.searchParams.get("v");
+      const m = url.pathname.match(/^\/(?:embed|shorts)\/([\w-]+)/);
+      return m ? m[1] : null;
+    }
+  } catch {}
+  return null;
+}
+
+function VideoBlock({ id, value }) {
+  const caption = value.caption?.map((t) => t.plain_text).join("") || "";
+  let external = value.type === "external" ? value.external.url : null;
+  const ytId = external && youTubeId(external);
+  // Our own files (public/videos) load from whichever deployment is serving.
+  try {
+    const url = new URL(external);
+    if (stripWww(url.hostname) === SITE_HOST) external = url.pathname;
+  } catch {}
+  return (
+    <figure className="my-8">
+      <div className="overflow-hidden rounded-lg shadow-lg">
+        {ytId ? (
+          <iframe
+            className="aspect-video w-full"
+            src={`https://www.youtube-nocookie.com/embed/${ytId}`}
+            title={caption || "Video"}
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          />
+        ) : (
+          // Notion-hosted files expire after an hour; serve them through our route.
+          <video
+            className="aspect-video w-full bg-black"
+            src={external || `/api/notion-image?kind=block&id=${id}`}
+            controls
+            playsInline
+            preload="metadata"
+          />
+        )}
+      </div>
+      {caption && (
+        <figcaption className="mt-3 text-center text-sm text-gray-500">
+          {caption}
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
 // Notion links to our own site become internal links; everything else opens
 // in a new tab and is marked sponsored, as Google asks for affiliate links.
 function RichLink({ href, placement, children }) {
@@ -135,6 +191,9 @@ export const RenderBlocks = ({ blocks }) => {
 
       case "table":
         return renderTable(block);
+
+      case "video":
+        return <VideoBlock key={id} id={id} value={value} />;
 
       case "image":
         // Notion-hosted files expire after an hour; serve them through our route.

@@ -23,10 +23,10 @@ async function findFile(kind, id) {
   }
 
   const block = await notion.blocks.retrieve({ block_id: id });
-  if (block.type !== "image") return null;
+  if (block.type !== "image" && block.type !== "video") return null;
   const pageId = await owningPageId(block);
   if (!pageId || !(await isPublishedPost(pageId))) return null;
-  return block.image;
+  return block[block.type];
 }
 
 /**
