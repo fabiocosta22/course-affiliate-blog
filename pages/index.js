@@ -27,43 +27,95 @@ export async function getStaticProps() {
   };
 }
 
+const formatDate = (date) =>
+  new Date(date).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+
+// The hero showcases the post ticked "Featured" in Notion, or the newest one.
+function FeaturedPost({ post }) {
+  return (
+    <Link
+      href={`/${post.slug}`}
+      className="group grid overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-xl transition-all duration-300 hover:border-blue-300 hover:shadow-2xl lg:grid-cols-5"
+    >
+      {post.coverImage && (
+        <div className="relative overflow-hidden lg:col-span-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={post.coverImage}
+            alt={post.title}
+            fetchPriority="high"
+            className="aspect-video h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        </div>
+      )}
+      <div className="flex flex-col justify-center p-8 lg:col-span-2 lg:p-10">
+        <div className="mb-4 flex flex-wrap items-center gap-3 text-sm">
+          <span className="rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-1 font-semibold uppercase tracking-wide text-white">
+            Featured
+          </span>
+          {post.date && (
+            <time dateTime={post.date} className="text-gray-500">
+              {formatDate(post.date)}
+            </time>
+          )}
+        </div>
+        <h2 className="mb-4 text-2xl font-extrabold tracking-tight text-gray-900 transition group-hover:text-blue-600 sm:text-3xl">
+          {post.title}
+        </h2>
+        <p className="mb-6 text-lg text-gray-600">{post.description}</p>
+        <span className="inline-flex w-fit items-center rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-3 font-semibold text-white shadow-lg transition group-hover:from-blue-700 group-hover:to-indigo-700">
+          Read the guide
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="ml-2 h-5 w-5"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              fillRule="evenodd"
+              d="M10.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L12.586 11H5a1 1 0 110-2h7.586l-2.293-2.293a1 1 0 010-1.414z"
+              clipRule="evenodd"
+            />
+          </svg>
+        </span>
+      </div>
+    </Link>
+  );
+}
+
 export default function Home({ posts, topics }) {
+  const featured = posts.find((post) => post.featured) || posts[0];
+  const latest = posts.filter((post) => post !== featured);
+
   return (
     <Container
       title="CourseFinderHub – Discover the Best Online Courses"
       description="Curated lists of top-rated online courses from platforms like Udemy, Coursera, and more."
       jsonLd={[websiteJsonLd]}
     >
-      {/* Hero Section */}
-      <section className="relative overflow-hidden py-20">
+      {/* Hero: site intro plus the featured post */}
+      <section className="relative overflow-hidden py-12 sm:py-16">
         <div className="absolute inset-0 z-0 bg-gradient-to-br from-blue-50 to-indigo-100"></div>
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <h1 className="mb-6 text-4xl font-extrabold tracking-tight text-gray-900 sm:text-5xl md:text-6xl">
-              <span className="block">Find the Best Online Courses</span>
-              <span className="mt-2 block bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+          <div className="mb-10 text-center">
+            <h1 className="mb-4 text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl md:text-5xl">
+              Find the Best Online Courses,{" "}
+              <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
                 Boost Your Career
               </span>
             </h1>
-            <p className="mx-auto mb-10 max-w-2xl text-xl text-gray-600">
+            <p className="mx-auto max-w-2xl text-lg text-gray-600">
               Course guides that compare ratings, time commitment and who each
               course is for, so you can choose faster and advance your career.
             </p>
-            <div className="flex flex-col justify-center gap-4 sm:flex-row">
-              <Link
-                href="#latest"
-                className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-8 py-4 text-base font-semibold text-white shadow-lg transition-all duration-300 hover:scale-105 hover:from-blue-700 hover:to-indigo-700 hover:shadow-xl"
-              >
-                Explore Top Picks
-              </Link>
-              <Link
-                href="#how-it-works"
-                className="inline-flex items-center justify-center rounded-full bg-white px-8 py-4 text-base font-semibold text-gray-700 shadow-md transition-all duration-300 hover:scale-105 hover:bg-gray-50"
-              >
-                How It Works
-              </Link>
-            </div>
           </div>
+          {featured && <FeaturedPost post={featured} />}
         </div>
       </section>
 
@@ -101,7 +153,7 @@ export default function Home({ posts, topics }) {
           </div>
 
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {posts.map((post) => {
+            {latest.map((post) => {
               const imageUrl = post.coverImage;
 
               return (
