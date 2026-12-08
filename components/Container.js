@@ -31,7 +31,7 @@ export default function Container(props) {
     <>
       <Head>
         <title>{meta.title}</title>
-        <meta name="robots" content="follow, index" />
+        <meta name="robots" content={meta.robots || "follow, index"} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="description" content={meta.description} />
         <meta property="og:url" content={url} />

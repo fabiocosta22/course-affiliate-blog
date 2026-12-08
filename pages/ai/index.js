@@ -43,7 +43,8 @@ export default function AiLeadMagnet() {
             Discover how small businesses are using AI tools to save time,
             reduce repetitive work, and focus on what matters. Get practical
             examples, step-by-step guides, and ready-to-use prompt templates —
-            all in one free guide, sent straight to your inbox.
+            all in one free guide you can download as soon as you confirm your
+            email.
           </p>
 
           <div className="mx-auto max-w-lg rounded-xl bg-white p-6 text-black shadow-xl">
@@ -51,16 +52,34 @@ export default function AiLeadMagnet() {
               Get Your Free Guide
             </h2>
 
-            <iframe
-              title="Sign up for the free AI automations guide"
-              src="https://buttondown.com/costa?as_embed=true"
-              style={{
-                border: "none",
-                width: "100%",
-                height: "320px",
-              }}
-              scrolling="no"
-            ></iframe>
+            {/* A plain form, not Buttondown's iframe: after submitting, the
+                whole page follows Buttondown's redirects to /ai/check-inbox
+                and, once confirmed, /ai/thanks with the download. */}
+            <form
+              action="https://buttondown.com/api/emails/embed-subscribe/costa"
+              method="post"
+              className="flex flex-col gap-3 sm:flex-row"
+            >
+              <label htmlFor="bd-email" className="sr-only">
+                Email address
+              </label>
+              <input
+                id="bd-email"
+                type="email"
+                name="email"
+                required
+                autoComplete="email"
+                placeholder="you@company.com"
+                className="w-full flex-1 rounded-full border border-gray-300 px-5 py-3 text-base focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              />
+              <input type="hidden" name="embed" value="1" />{" "}
+              <button
+                type="submit"
+                className="rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-3 font-semibold text-white shadow transition hover:from-blue-700 hover:to-indigo-700"
+              >
+                Send me the guide
+              </button>
+            </form>
 
             <p className="mt-2 text-center text-xs text-gray-500">
               No spam. Unsubscribe anytime.
