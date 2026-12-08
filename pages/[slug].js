@@ -5,8 +5,10 @@ import { RenderBlocks } from "../components/ContentBlocks";
 import Link from "next/link";
 import { PostContext, withSubIds } from "../lib/affiliate";
 import { isTopic, primaryTopic, topicHref, topicLabel } from "../lib/topics";
+import GuideSignup from "../components/GuideSignup";
+import { newerEdition as findNewerEdition } from "../lib/editions";
 
-export default function Post({ post, blocks, relatedPosts }) {
+export default function Post({ post, blocks, relatedPosts, newerEdition }) {
   const {
     title,
     description,
@@ -50,6 +52,19 @@ export default function Post({ post, blocks, relatedPosts }) {
             </li>
           </ol>
         </nav>
+
+        {newerEdition && (
+          <Link
+            href={`/${newerEdition.slug}`}
+            className="mb-6 flex items-center justify-between gap-4 rounded-xl border border-amber-300 bg-amber-50 px-5 py-4 text-amber-900 transition hover:bg-amber-100"
+          >
+            <span>
+              <strong>There&apos;s a newer edition of this guide:</strong>{" "}
+              {newerEdition.title}
+            </span>
+            <span className="shrink-0 font-semibold">Read it →</span>
+          </Link>
+        )}
 
         {/* Category Tag & Meta */}
         <div className="mb-6 flex flex-wrap items-center gap-3">
@@ -171,6 +186,8 @@ export default function Post({ post, blocks, relatedPosts }) {
           </div>
         )}
 
+        <GuideSignup />
+
         {/* Related Posts */}
         {relatedPosts?.length > 0 && (
           <div className="mt-20 border-t border-gray-200 pt-10">
@@ -265,8 +282,14 @@ export const getStaticProps = async ({ params }) => {
     .filter(Boolean)
     .map(({ id, title, slug }) => ({ id, title, slug }));
 
+  // Point dated guides (…-2025, …-2026) at the newest published edition.
+  const newest = findNewerEdition(post, posts);
+  const newerEdition = newest
+    ? { slug: newest.slug, title: newest.title }
+    : null;
+
   return {
-    props: { post, blocks, relatedPosts },
+    props: { post, blocks, relatedPosts, newerEdition },
     revalidate: 60,
   };
 };

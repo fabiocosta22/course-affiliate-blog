@@ -2,6 +2,7 @@ import Container from "../../components/Container";
 import Link from "next/link";
 import { getAllPosts } from "../../lib/notion";
 import { CATEGORY_REDIRECTS, getTopics, topicLabel } from "../../lib/topics";
+import { latestEditions } from "../../lib/editions";
 
 export async function getStaticPaths() {
   const posts = await getAllPosts();
@@ -25,7 +26,7 @@ export async function getStaticProps({ params }) {
     };
   }
 
-  const allPosts = await getAllPosts();
+  const allPosts = latestEditions(await getAllPosts());
 
   const posts = allPosts.filter((post) => post.categories?.includes(category));
 

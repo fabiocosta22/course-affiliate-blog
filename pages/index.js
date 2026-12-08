@@ -2,6 +2,7 @@ import Link from "next/link";
 import Container from "../components/Container";
 import { getAllPosts } from "../lib/notion";
 import { getTopics } from "../lib/topics";
+import { latestEditions } from "../lib/editions";
 import { baseUrl } from "../components/Container";
 
 const websiteJsonLd = {
@@ -12,7 +13,7 @@ const websiteJsonLd = {
 };
 
 export async function getStaticProps() {
-  const posts = await getAllPosts();
+  const posts = latestEditions(await getAllPosts());
   return {
     props: {
       posts,
