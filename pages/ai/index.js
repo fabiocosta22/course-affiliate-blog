@@ -41,9 +41,9 @@ export default function AiLeadMagnet() {
           </h1>
           <p className="mb-10 text-lg text-blue-100">
             Discover how small businesses are using AI tools to save time,
-            reduce repetitive work, and focus on what matters. Get real-life
-            examples, step-by-step guides, and ready-to-use templates — all in
-            one free guide.
+            reduce repetitive work, and focus on what matters. Get practical
+            examples, step-by-step guides, and ready-to-use prompt templates —
+            all in one free guide, sent straight to your inbox.
           </p>
 
           <div className="mx-auto max-w-lg rounded-xl bg-white p-6 text-black shadow-xl">
@@ -72,11 +72,17 @@ export default function AiLeadMagnet() {
               What You’ll Learn Inside:
             </h3>
             <ul className="space-y-3 text-blue-100">
-              <li>✅ Automate repetitive email tasks</li>
-              <li>✅ Enrich leads automatically without manual entry</li>
+              <li>✅ Sort your inbox and draft replies automatically</li>
+              <li>✅ Enrich leads without manual data entry</li>
               <li>✅ Turn blog posts into short promo videos</li>
-              <li>✅ Create auto-generated meeting notes</li>
+              <li>✅ Get meeting notes and action items automatically</li>
               <li>✅ Build a weekly performance digest</li>
+              <li>✅ Answer common customer questions</li>
+              <li>✅ Pull data out of invoices and receipts</li>
+              <li>✅ Repurpose and schedule social media posts</li>
+              <li>✅ Monitor reviews and draft responses</li>
+              <li>✅ Write proposals and quotes in minutes</li>
+              <li>✅ Plus a 4-week plan and copy-and-paste prompt templates</li>
             </ul>
           </div>
         </div>
