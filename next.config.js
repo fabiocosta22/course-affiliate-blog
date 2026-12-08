@@ -8,7 +8,6 @@ module.exports = {
     return [
       {
         source: '/guides/:path*',
-        locale: false,
         headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
       },
     ]
